@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0a1212">
+<meta name="description" content="失落王冠、余烬之野、苍古回响。三段荒野冒险，任选一段开始试玩。">
+<title>荒野漫游 · 游戏试玩</title>
+<link rel="icon" href="./mark.svg" type="image/svg+xml">
+<link rel="preload" href="./c/assets/fonts/NotoSerifSC-600.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="./style.css">
+</head>
+<body>
+<svg aria-hidden="true" class="symbols" xmlns="http://www.w3.org/2000/svg">
+ <symbol id="columns" viewBox="0 0 24 24"><rect x="2.5" y="4" width="19" height="16" rx="2.5"/><path d="M9 4v16m6-16v16"/></symbol>
+ <symbol id="wide" viewBox="0 0 24 24"><rect x="2.5" y="4" width="19" height="16" rx="2.5"/><path d="M9 16h6"/></symbol>
+ <symbol id="gamepad" viewBox="0 0 24 24"><path d="M8 5.8h8c3.5 0 4.4 3 5.1 6.3.7 3.5.9 6.1-1 6.8-2.2.8-3.5-3.3-6-3.3H9.9c-2.5 0-3.8 4.1-6 3.3-1.9-.7-1.7-3.3-1-6.8C3.6 8.8 4.5 5.8 8 5.8Z"/><path d="M6.1 11h4m-2-2v4m7.2-1.1h.1m2.1-2.1h.1" stroke-width="2"/></symbol>
+ <symbol id="play" viewBox="0 0 24 24"><path d="M6 4.8q0-2 1.8-.9l12 7q1.8 1.1 0 2.2l-12 7Q6 21.2 6 19.2Z" fill="currentColor" stroke="none"/></symbol>
+ <symbol id="pause" viewBox="0 0 24 24"><path d="M8 5v14m8-14v14" stroke-width="4"/></symbol>
+ <symbol id="full" viewBox="0 0 24 24"><path d="M3 9V4a1 1 0 0 1 1-1h5m6 0h5a1 1 0 0 1 1 1v5m0 6v5a1 1 0 0 1-1 1h-5m-6 0H4a1 1 0 0 1-1-1v-5"/></symbol>
+ <symbol id="shrink" viewBox="0 0 24 24"><path d="M3 9h6V3m6 0v6h6m0 6h-6v6m-6 0v-6H3"/></symbol>
+ <symbol id="restart" viewBox="0 0 24 24"><path d="M4 10a8 8 0 1 1 .6 6M4 4v6h6"/></symbol>
+ <symbol id="close" viewBox="0 0 24 24"><path d="M5 5l14 14M19 5 5 19"/></symbol>
+</svg>
+<div class="terrain" aria-hidden="true"></div>
+<main id="gallery">
+ <header>
+  <h1><img src="./mark.svg" alt="">荒野漫游</h1>
+  <div class="switch" role="group" aria-label="预览布局">
+   <button id="compare" aria-pressed="true"><svg><use href="#columns"/></svg>并排</button>
+   <button id="single" aria-pressed="false"><svg><use href="#wide"/></svg>单屏</button>
+  </div>
+ </header>
+ <section class="triptych" aria-label="游戏实景">
+  <article data-key="a">
+   <video src="./previews/a.mp4" poster="./previews/a.jpg" muted playsinline loop preload="auto" disablepictureinpicture></video>
+   <button class="focus" aria-label="单屏观看失落王冠"></button>
+   <span class="id">Demo A</span>
+   <div class="caption"><h2>失落王冠</h2><button class="enter" aria-label="试玩失落王冠"><svg><use href="#gamepad"/></svg>试玩</button></div>
+  </article>
+  <article data-key="b">
+   <video src="./previews/b.mp4" poster="./previews/b.jpg" muted playsinline loop preload="auto" disablepictureinpicture></video>
+   <button class="focus" aria-label="单屏观看余烬之野"></button>
+   <span class="id">Demo B</span>
+   <div class="caption"><h2>余烬之野</h2><button class="enter" aria-label="试玩余烬之野"><svg><use href="#gamepad"/></svg>试玩</button></div>
+  </article>
+  <article data-key="c">
+   <video src="./previews/c.mp4" poster="./previews/c.jpg" muted playsinline loop preload="auto" disablepictureinpicture></video>
+   <button class="focus" aria-label="单屏观看苍古回响"></button>
+   <span class="id">Demo C</span>
+   <div class="caption"><h2>苍古回响</h2><button class="enter" aria-label="试玩苍古回响"><svg><use href="#gamepad"/></svg>试玩</button></div>
+  </article>
+ </section>
+ <div class="controls">
+  <button id="playback" class="icon" aria-label="暂停预览"><svg><use href="#pause"/></svg></button>
+  <output id="current">00:00</output>
+  <input type="range" id="scrub" min="0" max="12" step=".04" value="0" aria-label="预览进度">
+  <span class="duration">00:12</span>
+  <button class="icon fullscreen" aria-label="全屏展示" title="全屏展示"><svg><use href="#full"/></svg></button>
+ </div>
+ <div class="demos" aria-label="切换预览" role="group" hidden></div>
+</main>
+<dialog id="player" aria-label="游戏试玩">
+ <div id="toolbar">
+  <button id="back" aria-label="退出试玩" title="退出试玩" class="icon"><svg><use href="#close"/></svg></button>
+  <div class="demos" aria-label="切换试玩" role="group"></div>
+  <div class="tools">
+   <button id="reload" class="icon" aria-label="重新加载" title="重新加载"><svg><use href="#restart"/></svg></button>
+   <button class="icon fullscreen" aria-label="全屏游戏" title="全屏游戏"><svg><use href="#full"/></svg></button>
+  </div>
+ </div>
+ <div class="stage">
+  <div class="loading" role="status"><img src="./mark.svg" alt="">正在载入</div>
+ </div>
+ <footer><span><kbd>WASD</kbd> 移动</span><span><kbd>空格</kbd> 跳跃</span><span><kbd id="interact">E</kbd> 互动</span><span><kbd>M</kbd> 地图</span><span><kbd>Esc</kbd> 释放鼠标</span></footer>
+</dialog>
+<script src="./gallery.js" defer></script>
+</body>
+</html>

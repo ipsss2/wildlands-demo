@@ -1,0 +1,257 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#0a1c18" />
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 32 32%27%3E%3Cpath d=%27M16 3l3 9 9-2-6 7 6 7-9-2-3 9-3-9-9 2 6-7-6-7 9 2z%27 fill=%27%236ce6cf%27/%3E%3Ccircle cx=%2716%27 cy=%2716%27 r=%273%27 fill=%27%23e7b45a%27/%3E%3C/svg%3E" />
+  <title>余烬之野 · Emberwild</title>
+  <script type="module" crossorigin src="./assets/index-CjfwkZJl.js"></script>
+  <link rel="stylesheet" crossorigin href="./assets/index-LJ-wLaa9.css">
+</head>
+<body>
+  <div id="app">
+    <div id="world-canvas" aria-hidden="true"></div>
+
+    <div id="loading-screen" class="screen active" data-testid="loading-screen">
+      <div class="loading-mark">
+        <svg viewBox="0 0 100 100" width="84" height="84" aria-hidden="true">
+          <path d="M50 8 L60 36 L88 28 L68 50 L88 72 L60 64 L50 92 L40 64 L12 72 L32 50 L12 28 L40 36 Z" fill="none" stroke="#6ce6cf" stroke-width="2.5"/>
+          <circle cx="50" cy="50" r="12" fill="#e7b45a"/>
+          <circle cx="50" cy="50" r="5" fill="#0a1c18"/>
+        </svg>
+        <div class="loading-title">余烬之野</div>
+        <div class="loading-sub">正在唤醒沉睡的荒野…</div>
+        <div class="loading-track"><div id="loading-fill"></div></div>
+      </div>
+    </div>
+
+    <section id="title-screen" class="screen" aria-label="标题界面">
+      <div class="title-shade"></div>
+      <div class="title-wrap">
+        <div class="title-main">
+          <div class="eyebrow"><span class="eyebrow-line"></span> THE EMBERWILD <span class="eyebrow-line"></span></div>
+          <h1 class="game-title">余烬之野</h1>
+          <div class="game-subtitle">百 年 沉 睡 之 后 · 荒 野 仍 在 等 待 回 声</div>
+          <div class="title-menu">
+            <button id="btn-continue" class="menu-btn primary" data-testid="btn-continue" hidden>
+              <span class="menu-index">01</span>
+              <span class="menu-label">继续旅程</span>
+              <span class="menu-meta" id="continue-meta"></span>
+            </button>
+            <button id="btn-new" class="menu-btn primary" data-testid="btn-new">
+              <span class="menu-index">01</span>
+              <span class="menu-label">新的旅程</span>
+              <span class="menu-meta">从沉睡之地醒来</span>
+            </button>
+            <button id="btn-guide" class="menu-btn" data-testid="btn-guide">
+              <span class="menu-index">02</span>
+              <span class="menu-label">操作与规则</span>
+              <span class="menu-meta">键鼠操作 · 生存指南</span>
+            </button>
+            <button id="btn-title-settings" class="menu-btn" data-testid="btn-title-settings">
+              <span class="menu-index">03</span>
+              <span class="menu-label">设置</span>
+              <span class="menu-meta">声音与画面</span>
+            </button>
+          </div>
+          <div class="title-controls" aria-label="基本操作">
+            <span><b>WASD</b> 移动</span><span><b>空格</b> 跳跃 / 滑翔</span><span><b>左键</b> 攻击</span><span><b>E</b> 互动</span><span><b>M</b> 地图</span>
+          </div>
+        </div>
+        <aside class="title-aside">
+          <div class="title-aside-head">旅途记录</div>
+          <div id="title-progress" class="title-progress">
+            <div class="tp-row"><span>生命容器</span><b id="tp-hearts">—</b></div>
+            <div class="tp-row"><span>试炼祠</span><b id="tp-shrines">—</b></div>
+            <div class="tp-row"><span>巨型遗迹</span><b id="tp-ruins">—</b></div>
+            <div class="tp-row"><span>回忆碎片</span><b id="tp-memories">—</b></div>
+          </div>
+          <div class="title-aside-note">灾厄仍在王都深处苏醒。<br>观察远方，选择你自己的路。</div>
+          <div class="title-aside-sig">ANCIENT SLATE · 古代石板</div>
+        </aside>
+      </div>
+      <div class="title-footer">
+        <span>单人 · 开放世界 · 动作冒险</span>
+        <span class="footer-dot"></span>
+        <span>所有进度自动保存至本地</span>
+      </div>
+    </section>
+
+    <div id="game" class="hidden">
+      <div id="hud" aria-label="游戏界面">
+        <div class="hud-topleft panel-solid" id="status-panel">
+          <div class="vitals-row">
+            <div class="hearts-block">
+              <div class="hearts-label">生命 <span id="heart-count">6 / 6</span></div>
+              <div id="hearts" class="hearts" aria-label="生命值"></div>
+            </div>
+            <div class="stamina-wrap" aria-label="耐力">
+              <svg id="stamina-svg" viewBox="0 0 64 64" width="58" height="58">
+                <circle cx="32" cy="32" r="26" class="stamina-bg"/>
+                <circle id="stamina-arc" cx="32" cy="32" r="26" class="stamina-arc" transform="rotate(-90 32 32)"/>
+                <path d="M34 18 L25 35 L31 35 L28 47 L40 29 L34 29 Z" fill="#6ce6cf"/>
+              </svg>
+              <div class="stamina-num" id="stamina-num">100</div>
+            </div>
+          </div>
+          <div class="status-line">
+            <span id="weather-icon" class="status-icon" aria-hidden="true">☀</span>
+            <span id="time-label">07:20</span>
+            <span class="divider"></span>
+            <span id="temp-label">宜人 18°C</span>
+            <span class="divider"></span>
+            <span id="region-label">南风草原</span>
+          </div>
+          <div id="effects-row" class="effects-row" aria-label="当前效果"></div>
+        </div>
+
+        <div class="hud-topright">
+          <div class="minimap-panel panel-solid">
+            <div class="minimap-head">
+              <span id="minimap-region">南风草原</span>
+              <span id="minimap-coords">0, 0</span>
+            </div>
+            <canvas id="minimap" width="420" height="280" aria-label="小地图"></canvas>
+            <div class="minimap-compass"><span>W</span><span>N</span><span>E</span><span>S</span></div>
+            <div id="quest-marker-dist" class="marker-dist"></div>
+          </div>
+          <div class="quest-panel panel-solid" id="quest-panel">
+            <div class="quest-kicker">当前目标 <span id="quest-count"></span></div>
+            <div id="quest-title" class="quest-title">苏醒于无名台地</div>
+            <div id="quest-desc" class="quest-desc">与身边的古代石碑共鸣。</div>
+          </div>
+        </div>
+
+        <div id="compass" class="compass panel-solid" aria-label="罗盘">
+          <div id="compass-strip" class="compass-strip"></div>
+          <div class="compass-needle"></div>
+        </div>
+
+        <div id="boss-wrap" class="boss-wrap hidden">
+          <div class="boss-head"><span id="boss-name">遗迹守护者</span><span id="boss-phase">第一阶段</span></div>
+          <div class="boss-track"><div id="boss-fill"></div><div id="boss-ghost"></div></div>
+        </div>
+
+        <div id="lock-reticle" class="lock-reticle hidden" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+        <div id="crosshair" class="crosshair hidden" aria-hidden="true"></div>
+
+        <div id="toasts" class="toasts" aria-live="polite"></div>
+
+        <div id="interact-prompt" class="interact-prompt hidden">
+          <kbd>E</kbd><span id="interact-label">调查</span>
+          <small id="interact-sub"></small>
+        </div>
+
+        <div id="context-hint" class="context-hint"></div>
+
+        <div class="quickbar panel-solid" id="quickbar">
+          <div class="quick-title"><span>装备与石板</span><span id="rupee-count" class="rupee">◆ 0</span></div>
+          <div class="quick-row">
+            <button class="quick-slot weapon-slot" id="slot-weapon" title="切换武器 (R)">
+              <span class="quick-icon" id="weapon-icon"></span>
+              <span class="quick-name" id="weapon-name">短剑</span>
+              <span class="dur-track"><span id="weapon-dur"></span></span>
+            </button>
+            <button class="quick-slot" id="slot-bow" title="弓与箭">
+              <span class="quick-icon" id="bow-icon"></span>
+              <span class="quick-name">弓</span>
+              <span class="quick-count" id="arrow-count">×24</span>
+            </button>
+            <button class="quick-slot" id="slot-shield" title="盾牌 (Q 格挡)">
+              <span class="quick-icon" id="shield-icon"></span>
+              <span class="quick-name" id="shield-name">木盾</span>
+              <span class="dur-track"><span id="shield-dur"></span></span>
+            </button>
+            <button class="quick-slot" id="slot-food" title="食用料理 (H)">
+              <span class="quick-icon" id="food-icon"></span>
+              <span class="quick-name" id="food-name">无料理</span>
+              <span class="quick-count" id="food-count">×0</span>
+            </button>
+          </div>
+          <div class="rune-row" id="rune-row">
+            <button class="rune-slot active" data-rune="bomb" title="1 远程炸弹"><span class="rune-glyph">爆</span><span>炸弹</span></button>
+            <button class="rune-slot" data-rune="magnesis" title="2 磁力抓取"><span class="rune-glyph">磁</span><span>磁力</span></button>
+            <button class="rune-slot" data-rune="stasis" title="3 时间停滞"><span class="rune-glyph">滞</span><span>停滞</span></button>
+            <button class="rune-slot" data-rune="cryonis" title="4 冰柱生成"><span class="rune-glyph">冰</span><span>冰柱</span></button>
+          </div>
+          <div class="quick-hint"><span>R 换武器</span><span>Z 锁定</span><span>Tab 行囊</span><span>M 地图</span></div>
+        </div>
+
+        <div id="damage-vignette" class="damage-vignette"></div>
+        <div id="low-health" class="low-health hidden"></div>
+        <div id="reticle-hint" class="reticle-hint hidden"></div>
+        <div id="subtitle" class="subtitle hidden"></div>
+        <div id="cinematic-bars" class="cinematic-bars hidden"><div></div><div></div></div>
+      </div>
+
+      <div id="dialogue" class="dialogue hidden">
+        <div class="dialogue-portrait" id="dialogue-portrait"><span>守</span></div>
+        <div class="dialogue-body">
+          <div class="dialogue-name" id="dialogue-name">守望者</div>
+          <div class="dialogue-text" id="dialogue-text"></div>
+          <div class="dialogue-options" id="dialogue-options"></div>
+        </div>
+        <button id="dialogue-skip" class="dialogue-skip">跳过 ›</button>
+      </div>
+
+      <div id="modal-root" class="modal-root hidden" role="dialog" aria-modal="true">
+        <div class="modal-backdrop"></div>
+        <div class="modal-shell">
+          <div class="modal-head">
+            <div>
+              <div id="modal-kicker" class="modal-kicker">古代石板</div>
+              <h2 id="modal-title">地图</h2>
+            </div>
+            <button id="modal-close" class="icon-btn" aria-label="关闭">✕</button>
+          </div>
+          <div id="modal-content" class="modal-content"></div>
+          <div id="modal-footer" class="modal-footer"></div>
+        </div>
+      </div>
+
+      <div id="scope-overlay" class="scope-overlay hidden">
+        <div class="scope-vignette"></div>
+        <div class="scope-reticle"><span></span><span></span></div>
+        <div class="scope-info"><span>望远镜</span><b id="scope-dist">—</b><span>左键标记 · V 收起</span></div>
+        <div id="scope-label" class="scope-label"></div>
+      </div>
+
+      <div id="photo-flash" class="photo-flash"></div>
+      <div id="photo-toast" class="photo-toast hidden">已收录至图鉴</div>
+
+      <div id="fade" class="fade"></div>
+
+      <div id="death-screen" class="fullscreen-overlay hidden" data-testid="death-screen">
+        <div class="overlay-card death-card">
+          <div class="death-mark">◇</div>
+          <div class="overlay-kicker">THE WATCHER FALLS</div>
+          <h2>力竭</h2>
+          <p id="death-cause">荒野吞没了你的脚步。</p>
+          <div class="death-stats">
+            <div><span>探索距离</span><b id="death-distance">0 m</b></div>
+            <div><span>击败敌人</span><b id="death-kills">0</b></div>
+            <div><span>最近保存</span><b id="death-save">苏醒台地</b></div>
+          </div>
+          <button id="btn-respawn" class="menu-btn primary" data-testid="btn-respawn"><span class="menu-index">↺</span><span class="menu-label">在最近保存点复苏</span><span class="menu-meta">失去少量卢比</span></button>
+        </div>
+      </div>
+
+      <div id="ending-screen" class="fullscreen-overlay hidden" data-testid="ending-screen">
+        <div class="overlay-card ending-card">
+          <div class="overlay-kicker">DAWN OVER THE WILDS</div>
+          <h2>灾厄止息</h2>
+          <p class="ending-copy">王都核心的蓝光穿透了百年的尘雾。荒野第一次在没有低语的清晨醒来。你仍未记起全部过去，但脚下的路已经属于你。</p>
+          <div class="ending-stats" id="ending-stats"></div>
+          <div class="ending-actions">
+            <button id="btn-ending-continue" class="menu-btn primary"><span class="menu-index">01</span><span class="menu-label">继续探索荒野</span></button>
+            <button id="btn-ending-title" class="menu-btn"><span class="menu-index">02</span><span class="menu-label">返回标题</span></button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div id="rotate-hint" class="rotate-hint hidden">请将设备横置以获得更好的视野</div>
+  </div>
+</body>
+</html>

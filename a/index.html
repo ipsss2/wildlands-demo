@@ -1,0 +1,198 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#102b31" />
+    <meta name="description" content="失落王冠：暮光守望者，一款单人 3D 开放世界动作冒险游戏。" />
+    <link rel="icon" href="./favicon.svg" type="image/svg+xml" />
+    <title>失落王冠 · 暮光守望者</title>
+    <script type="module" crossorigin src="./assets/index-UgAdtxQF.js"></script>
+    <link rel="stylesheet" crossorigin href="./assets/index-BJ1SLy4d.css">
+  </head>
+  <body>
+    <main id="game" aria-label="失落王冠游戏画面">
+      <div id="viewport" aria-hidden="true"></div>
+      <div id="cinematic-bars" aria-hidden="true"><i></i><i></i></div>
+
+      <section id="hud" class="hidden" aria-label="游戏状态">
+        <div class="hud-top-left">
+          <div class="brand-mark"><span class="sigil">✦</span><span><b>暮光守望者</b><small id="regionName">初醒原野</small></span></div>
+          <div class="vitals">
+            <div id="hearts" class="hearts" aria-label="生命值"></div>
+            <div class="stamina-track"><i id="staminaFill"></i><span id="staminaText">耐力 100</span></div>
+          </div>
+          <div id="statusTags" class="status-tags" aria-live="polite"></div>
+        </div>
+
+        <div class="hud-top-center">
+          <div class="time-chip"><span id="clockIcon">☀</span><b id="clockText">08:20</b><em id="dayText">第 1 日</em></div>
+          <div id="compass" class="compass" aria-label="罗盘"></div>
+          <div id="objectiveText" class="objective">唤醒四座遗迹，直面王都核心的灾厄</div>
+          <div id="targetBar" class="target-bar hidden"><span id="targetName"></span><div><i id="targetFill"></i></div></div>
+        </div>
+
+        <div class="hud-top-right">
+          <div class="ability-rail" aria-label="石板能力">
+            <button class="ability active" data-ability="bomb" title="Q · 石板炸弹"><kbd>Q</kbd><span>爆</span></button>
+            <button class="ability" data-ability="magnet" title="E · 磁力"><kbd>E</kbd><span>磁</span></button>
+            <button class="ability" data-ability="stasis" title="R · 停滞"><kbd>R</kbd><span>停</span></button>
+            <button class="ability" data-ability="ice" title="T · 冰柱"><kbd>T</kbd><span>冰</span></button>
+          </div>
+          <div id="equipmentChip" class="equipment-chip">
+            <span><b id="weaponName">旅人短剑</b><small id="weaponDurability">耐久 32 / 32</small></span>
+            <i id="durabilityBar"></i>
+          </div>
+        </div>
+
+        <div class="hud-bottom-left">
+          <div id="minimapWrap" class="minimap-wrap">
+            <canvas id="minimap" width="184" height="184" aria-label="小地图"></canvas>
+            <span class="north">N</span>
+            <button id="mapButton" class="map-button" aria-label="打开地图">M</button>
+          </div>
+          <div id="questChip" class="quest-chip"><span>主线</span><b>苏醒之后</b><small>前往风语高塔</small></div>
+        </div>
+
+        <div class="hud-bottom-center">
+          <div id="interactionPrompt" class="interaction hidden"><kbd>F</kbd><span>与守望者交谈</span></div>
+          <div id="quickHint" class="quick-hint">Shift 疾跑 · 空格 闪避 / 滑翔 · 鼠标 环视</div>
+        </div>
+
+        <div class="hud-bottom-right">
+          <div id="loadout" class="loadout">
+            <button data-slot="sword"><b>Ⅰ</b><span>短剑</span></button>
+            <button data-slot="bow"><b>Ⅱ</b><span>弓</span></button>
+            <button data-slot="axe"><b>Ⅲ</b><span>重斧</span></button>
+            <button data-slot="meal"><b>Ⅳ</b><span>料理 <em id="mealCount">0</em></span></button>
+          </div>
+        </div>
+
+        <div id="crosshair" class="crosshair hidden" aria-hidden="true"></div>
+        <div id="damageVignette" class="damage-vignette" aria-hidden="true"></div>
+        <div id="toastStack" class="toast-stack" aria-live="polite"></div>
+      </section>
+
+      <section id="titleScreen" class="screen title-screen" aria-label="标题画面">
+        <div class="title-copy">
+          <p class="eyebrow">THREE KINGDOMS · THE LAST WATCH</p>
+          <h1><span>失落</span>王冠</h1>
+          <p class="subtitle">暮光守望者</p>
+          <p class="title-quote">百年之后，群山记得你的名字。<br />远方的废墟，仍在等待一次选择。</p>
+          <div class="title-actions">
+            <button id="newGameButton" class="primary large">开始觉醒</button>
+            <button id="continueButton" class="ghost large hidden">继续旅程</button>
+          </div>
+          <p class="start-note"><kbd>Enter</kbd> 开始 · 单人离线体验 · 自动保存</p>
+        </div>
+        <div class="title-world-label"><span>世界纪元</span><b>07 · 灾厄之后</b></div>
+        <div class="title-footer"><span>鼠标视角</span><span>WASD 移动</span><span>探索没有既定路线</span></div>
+      </section>
+
+      <section id="pauseScreen" class="screen menu-screen hidden" aria-label="暂停菜单">
+        <div class="menu-card">
+          <p class="eyebrow">JOURNEY PAUSED</p><h2>暂歇片刻</h2>
+          <p id="pauseStats" class="menu-summary"></p>
+          <div class="menu-actions">
+            <button id="resumeButton" class="primary">继续旅程</button>
+            <button id="journalButton">冒险日志</button>
+            <button id="inventoryButton">行囊与装备</button>
+            <button id="settingsButton">设置</button>
+            <button id="saveButton" class="secondary">立即保存</button>
+            <button id="titleButton" class="danger">返回标题</button>
+          </div>
+          <p class="menu-foot">Esc 返回游戏 · 游戏会自动保存在本机</p>
+        </div>
+      </section>
+
+      <section id="journalScreen" class="screen panel-screen hidden" aria-label="冒险日志">
+        <div class="panel large-panel">
+          <header><div><p class="eyebrow">TRAVELER'S JOURNAL</p><h2>冒险日志</h2></div><button class="close-button" data-close="journalScreen" aria-label="关闭">×</button></header>
+          <div class="journal-grid">
+            <div><h3>当前目标</h3><p id="journalObjective" class="lead"></p><h3>区域遗迹</h3><div id="ruinList" class="ruin-list"></div></div>
+            <div><h3>委托</h3><div id="commissionList" class="commission-list"></div><h3>记忆片段</h3><div id="memoryList" class="memory-list"></div></div>
+          </div>
+        </div>
+      </section>
+
+      <section id="inventoryScreen" class="screen panel-screen hidden" aria-label="行囊与装备">
+        <div class="panel large-panel inventory-panel">
+          <header><div><p class="eyebrow">SATCHEL & STEEL</p><h2>行囊与装备</h2></div><button class="close-button" data-close="inventoryScreen" aria-label="关闭">×</button></header>
+          <div class="inventory-grid">
+            <div class="character-card">
+              <div class="avatar-seal">W</div><h3 id="wandererName">初醒的守望者</h3><p id="playerLevelText">生命 5 · 耐力 100</p>
+              <div class="stat-line"><span>灵魂符文</span><b id="runeCount">0 / 4</b></div>
+              <div class="stat-line"><span>收集品</span><b id="cacheCount">0 / 24</b></div>
+              <div class="stat-line"><span>服饰抗性</span><b id="outfitResistance">温带 · 标准</b></div>
+            </div>
+            <div><h3>装备</h3><div id="equipmentList" class="equipment-list"></div><h3>料理与药剂</h3><div id="consumableList" class="consumable-list"></div></div>
+            <div><h3>素材</h3><div id="materialList" class="material-list"></div></div>
+          </div>
+          <footer><span id="inventoryHint">数字键 1–4 快速使用 · Q / E / R / T 切换石板能力</span><button class="primary" data-close="inventoryScreen">返回旅程</button></footer>
+        </div>
+      </section>
+
+      <section id="mapScreen" class="screen panel-screen hidden" aria-label="世界地图">
+        <div class="panel map-panel">
+          <header><div><p class="eyebrow">THE FALLEN CROWN</p><h2>群山舆图</h2></div><button class="close-button" data-close="mapScreen" aria-label="关闭">×</button></header>
+          <div class="map-layout">
+            <canvas id="worldMap" width="900" height="600" aria-label="世界地图"></canvas>
+            <aside><p class="map-legend"><i class="legend-dot main"></i>王都核心</p><p class="map-legend"><i class="legend-dot ruin"></i>区域遗迹</p><p class="map-legend"><i class="legend-dot tower"></i>高塔 / 试炼</p><p class="map-legend"><i class="legend-dot village"></i>村落</p><div class="fast-travel-list" id="fastTravelList"></div></aside>
+          </div>
+          <footer><span>点击地图标记以设置路标；已点亮的高塔与试炼可快速旅行</span><button class="primary" data-close="mapScreen">返回旅程</button></footer>
+        </div>
+      </section>
+
+      <section id="cookScreen" class="screen modal-screen hidden" aria-label="烹饪与炼金">
+        <div class="modal-card">
+          <header><div><p class="eyebrow">CAMPFIRE ALCHEMY</p><h2>篝火料理</h2></div><button class="close-button" data-close="cookScreen" aria-label="关闭">×</button></header>
+          <p id="cookDescription" class="modal-copy">把旅途中的素材组合起来。每种风味，都可能成为活下去的方法。</p>
+          <div id="recipeGrid" class="recipe-grid"></div>
+          <p id="craftFeedback" class="craft-feedback" aria-live="polite"></p>
+        </div>
+      </section>
+
+      <section id="shopScreen" class="screen modal-screen hidden" aria-label="村落商店">
+        <div class="modal-card shop-card">
+          <header><div><p class="eyebrow">TRADING POST</p><h2>风灯商栈</h2></div><button class="close-button" data-close="shopScreen" aria-label="关闭">×</button></header>
+          <p id="shopCopy" class="modal-copy">“我们不是在出售废墟，是在出售下一次出发的可能。”</p>
+          <div id="shopList" class="shop-list"></div>
+          <p class="wallet-line">当前货币 <b id="walletText">0 螺币</b></p>
+        </div>
+      </section>
+
+      <section id="ruinScreen" class="screen modal-screen hidden" aria-label="遗迹终端">
+        <div class="modal-card ruin-card">
+          <header><div><p id="ruinEyebrow" class="eyebrow">ANCIENT RELAY</p><h2 id="ruinTitle">遗迹终端</h2></div><button class="close-button" data-close="ruinScreen" aria-label="关闭">×</button></header>
+          <p id="ruinDescription" class="modal-copy"></p>
+          <div id="ruinFlow" class="flow-row"></div>
+          <div class="terminal-actions"><button id="rotateFlow" class="ghost">改变能量流向</button><button id="awakenRuin" class="primary">接入中央控制</button></div>
+          <p id="ruinFeedback" class="craft-feedback" aria-live="polite"></p>
+        </div>
+      </section>
+
+      <section id="dialogScreen" class="screen modal-screen hidden" aria-label="对话">
+        <div class="dialog-card">
+          <div id="dialogPortrait" class="dialog-portrait">W</div>
+          <div><p id="dialogName" class="eyebrow">风语者 · 岚</p><p id="dialogText" class="dialog-text"></p><button id="dialogNext" class="primary">继续</button></div>
+        </div>
+      </section>
+
+      <section id="resultScreen" class="screen result-screen hidden" aria-label="旅程结算">
+        <div class="result-copy"><p id="resultEyebrow" class="eyebrow">THE WATCH ENDURES</p><h2 id="resultTitle">王冠熄灭</h2><p id="resultText"></p><div id="resultStats" class="result-stats"></div><button id="resultContinue" class="primary large">继续自由探索</button></div>
+      </section>
+
+      <section id="settingsScreen" class="screen panel-screen hidden" aria-label="设置">
+        <div class="panel settings-panel">
+          <header><div><p class="eyebrow">SYSTEM</p><h2>设置</h2></div><button class="close-button" data-close="settingsScreen" aria-label="关闭">×</button></header>
+          <label>镜头灵敏度 <input id="sensitivityRange" type="range" min="0.5" max="2" step="0.1" value="1" /></label>
+          <label>画面质量 <select id="qualitySelect"><option value="high">精致</option><option value="medium">均衡</option><option value="low">流畅</option></select></label>
+          <label class="check-label"><input id="shakeToggle" type="checkbox" checked />镜头震动</label>
+          <label class="check-label"><input id="hudToggle" type="checkbox" checked />显示 HUD</label>
+        </div>
+      </section>
+
+      <div id="loadingScreen" class="loading-screen" aria-live="polite"><span class="sigil">✦</span><p>正在唤醒群山…</p><div class="loading-line"><i id="loadingBar"></i></div><small id="loadingText">构筑风、遗迹与远方</small></div>
+    </main>
+  </body>
+</html>
